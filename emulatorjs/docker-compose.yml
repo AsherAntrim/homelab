@@ -1,0 +1,15 @@
+services:
+  emulatorjs:
+    image: lscr.io/linuxserver/emulatorjs:1.9.2
+    container_name: emulatorjs
+    restart: unless-stopped
+    ports:
+      - "3080:80"
+      - "3081:3000"
+    volumes:
+      - ./config:/config
+      - ./data:/data
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/New_York

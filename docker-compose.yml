@@ -1,0 +1,39 @@
+services:
+  npm:
+    image: 'jc21/nginx-proxy-manager:latest'
+    container_name: nginx-proxy-manager
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '81:81'
+    volumes:
+      - ./npm/data:/data
+      - ./npm/letsencrypt:/etc/letsencrypt
+    healthcheck:
+      test: ["CMD", "/bin/check-health"]
+      interval: 10s
+      timeout: 3s
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    ports:
+      - '3002:3000'
+    volumes:
+      - ./homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - PUID=1000
+      - PGID=988
+      - HOMEPAGE_ALLOWED_HOSTS=home.antrimcompound.com,localhost,192.168.1.49,192.168.1.49:3002
+
+  learning-hub:
+    image: nginx:alpine
+    container_name: learning-hub
+    restart: unless-stopped
+    ports:
+      - '3003:80'
+    volumes:
+      - ./learning-hub:/usr/share/nginx/html:ro

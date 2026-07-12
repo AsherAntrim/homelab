@@ -1,0 +1,228 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Space+Mono:wght@400;700&display=swap');
+
+/* ============================================
+   ANTRIM COMPOUND — Editorial Dashboard
+   Hand-set type. No glow. No blur. No BS.
+   ============================================ */
+
+/* --- Reset Homepage's theme --- */
+html, body, #__next, main, #page_container,
+div[id^="page"], [class*="bg-theme"],
+.bg-neutral-800, .bg-neutral-900, .bg-slate-800, .bg-slate-900 {
+  background: #111110 !important;
+  background-color: #111110 !important;
+  background-image: none !important;
+}
+* {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[class*="shadow"] { box-shadow: none !important; }
+
+/* --- Typography base --- */
+*, body, p, span, a, div, li, td, th, input, select, button, label {
+  font-family: 'DM Sans', sans-serif !important;
+}
+
+/* --- Text colors --- */
+.text-theme-800, .text-theme-700, [class*="text-theme-7"], [class*="text-theme-8"] {
+  color: #e0ddd5 !important;
+}
+.text-theme-600, .text-theme-500, .text-theme-400, .text-theme-300,
+[class*="text-theme-5"], [class*="text-theme-4"], [class*="text-theme-3"] {
+  color: #7a7770 !important;
+}
+
+/* === MASTHEAD / TOP BAR === */
+#information-widgets, header,
+div[class*="information-widget"] {
+  border-bottom: 1px solid #2a2928 !important;
+}
+
+/* Resource pills (CPU, RAM, Disk) */
+div[class*="resource"] {
+  background: transparent !important;
+  border: 1px solid #2a2928 !important;
+  border-radius: 2px !important;
+}
+div[class*="resource"] .text-xs,
+div[class*="resource"] span {
+  font-family: 'Space Mono', monospace !important;
+  font-size: 0.65rem !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* Weather & date in top bar */
+div[class*="weather"], .date {
+  color: #e0ddd5 !important;
+  font-family: 'Space Mono', monospace !important;
+  font-size: 0.7rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+}
+
+/* === SECTION HEADERS === */
+/* Only target the actual group headings, not card content */
+.text-theme-800.relative h2,
+.relative > h2,
+div.font-medium.text-theme-800,
+li > div > h2 {
+  font-family: 'Space Mono', monospace !important;
+  text-transform: uppercase !important;
+  letter-spacing: 3px !important;
+  font-size: 0.62rem !important;
+  font-weight: 400 !important;
+  color: #5a5752 !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 4px !important;
+  border-bottom: none !important;
+  position: relative !important;
+}
+
+/* Decorative dash before section names */
+li > div > h2::before,
+.text-theme-800.relative h2::before {
+  content: '— ' !important;
+  color: #3a3938 !important;
+}
+
+/* === SERVICE CARDS === */
+div[class*="service"], .service,
+.relative.flex.flex-row,
+.rounded-md, .rounded-lg {
+  background: #161514 !important;
+  border: 1px solid #232221 !important;
+  border-radius: 2px !important;
+  transition: border-color 0.15s ease !important;
+}
+div[class*="service"]:hover, .service:hover,
+.rounded-md:hover {
+  border-color: #3a3938 !important;
+  transform: none !important;
+}
+
+/* Service name */
+.service a span, .service .text-theme-700 span,
+div[class*="service"] a {
+  font-weight: 500 !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.3px !important;
+  color: #e0ddd5 !important;
+}
+
+/* Service description */
+.service .text-theme-500,
+.service .text-theme-300,
+.service .text-xs {
+  color: #5a5752 !important;
+  font-size: 0.68rem !important;
+  font-style: italic !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+/* === WIDGET STATS (inside cards) === */
+.service .widget, .service .information {
+  border-top: 1px solid #232221 !important;
+}
+
+/* Stat labels */
+.service .widget .text-xs,
+.service .information .text-xs {
+  font-family: 'Space Mono', monospace !important;
+  font-size: 0.55rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1.5px !important;
+  color: #5a5752 !important;
+  font-style: normal !important;
+}
+
+/* Stat values */
+.service .widget .text-theme-800,
+.service .information .text-theme-800,
+.service .font-bold, .service .font-medium,
+.service .text-lg, .service .text-xl {
+  font-family: 'Space Mono', monospace !important;
+  color: #c9c4b8 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: inherit !important;
+  font-weight: 700 !important;
+}
+
+/* Widget inner backgrounds */
+.bg-theme-200\/50, .bg-theme-300\/50,
+div[class*="bg-theme-2"], div[class*="bg-theme-3"] {
+  background: #1a1918 !important;
+}
+
+/* === PROGRESS BARS (CPU, memory rings) === */
+.bg-theme-800 { background: #c9c4b8 !important; }
+.bg-theme-600\/50 { background: #2a2928 !important; }
+
+/* === BOOKMARK SECTION === */
+li[class*="bookmark"] a, .bookmark-text {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #1e1d1c !important;
+  border-radius: 0 !important;
+  padding: 6px 0 !important;
+}
+li[class*="bookmark"] a:hover {
+  border-bottom-color: #3a3938 !important;
+}
+/* Bookmark abbreviation */
+li[class*="bookmark"] .bookmark-icon {
+  font-family: 'Space Mono', monospace !important;
+  background: transparent !important;
+  border: 1px solid #2a2928 !important;
+  border-radius: 2px !important;
+  font-size: 0.6rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px !important;
+  color: #5a5752 !important;
+}
+/* Bookmark group header */
+.bookmark h2, div[class*="bookmark"] h2 {
+  font-style: normal !important;
+}
+
+/* === SEARCH === */
+input[type="text"], input[type="search"] {
+  background: #161514 !important;
+  border: 1px solid #232221 !important;
+  border-radius: 2px !important;
+  color: #e0ddd5 !important;
+  font-size: 0.8rem !important;
+}
+input::placeholder {
+  color: #5a5752 !important;
+  font-style: italic !important;
+}
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #111110; }
+::-webkit-scrollbar-thumb { background: #2a2928; }
+
+/* === FOOTER === */
+.text-theme-500.text-xs {
+  font-family: 'Space Mono', monospace !important;
+  color: #3a3938 !important;
+  font-size: 0.6rem !important;
+}
+
+/* === KILL REMAINING AI-ISMS === */
+.rounded-full { border-radius: 2px !important; }
+.rounded-xl, .rounded-2xl { border-radius: 2px !important; }
+.transition-all { transition: border-color 0.15s ease !important; }
+[class*="ring"] { box-shadow: none !important; --tw-ring-shadow: none !important; }
+[class*="animate"] { animation: none !important; }
+
+/* Service icon containers - subtle */
+.service img, .service svg {
+  opacity: 0.85 !important;
+}
+.service:hover img, .service:hover svg {
+  opacity: 1 !important;
+}

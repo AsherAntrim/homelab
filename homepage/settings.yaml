@@ -1,0 +1,29 @@
+title: Antrim Compound
+favicon: https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/heimdall.png
+theme: dark
+color: neutral
+headerStyle: clean
+target: _blank
+hideVersion: true
+cardBlur: none
+disableCollapse: false
+statusStyle: dot
+layout:
+  Media:
+    style: row
+    columns: 3
+  Downloads:
+    style: row
+    columns: 2
+  Infrastructure:
+    style: row
+    columns: 5
+  Monitoring:
+    style: row
+    columns: 4
+  Weather:
+    style: row
+    columns: 2
+  Tools:
+    style: row
+    columns: 2

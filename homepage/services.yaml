@@ -1,0 +1,243 @@
+- Media:
+  - Plex:
+      icon: plex.png
+      href: https://plex.antrimcompound.com
+      description: Media Server
+      server: nas
+      container: plex
+      widget:
+        type: plex
+        url: http://192.168.1.7:32400
+        key: your-api-key-here
+  - Sonarr:
+      icon: sonarr.png
+      href: https://sonarr.antrimcompound.com
+      description: TV Shows
+      server: nas
+      container: sonarr
+      widget:
+        type: sonarr
+        url: http://192.168.1.7:8989
+        key: your-api-key-here
+  - Radarr:
+      icon: radarr.png
+      href: https://radarr.antrimcompound.com
+      description: Movies
+      server: nas
+      container: radarr
+      widget:
+        type: radarr
+        url: http://192.168.1.7:7878
+        key: your-api-key-here
+  - Lidarr:
+      icon: lidarr.png
+      href: https://lidarr.antrimcompound.com
+      description: Music
+      server: nas
+      container: lidarr
+      widget:
+        type: lidarr
+        url: http://192.168.1.7:8686
+        key: your-api-key-here
+  - Readarr:
+      icon: readarr.png
+      href: https://readarr.antrimcompound.com
+      description: Books
+      server: nas
+      container: readarr
+      widget:
+        type: readarr
+        url: http://192.168.1.7:8787
+        key: your-api-key-here
+  - Bazarr:
+      icon: bazarr.png
+      href: https://bazarr.antrimcompound.com
+      description: Subtitles
+      server: nas
+      container: bazarr
+      widget:
+        type: bazarr
+        url: http://192.168.1.7:6767
+        key: your-api-key-here
+- Downloads:
+  - qBittorrent:
+      icon: qbittorrent.png
+      href: https://qbit.antrimcompound.com
+      description: Torrent Client
+      server: nas
+      container: qbittorrent
+      widget:
+        type: qbittorrent
+        url: http://192.168.1.7:8080
+        username: your-username-here
+        password: your-password-here
+  - Prowlarr:
+      icon: prowlarr.png
+      href: https://prowlarr.antrimcompound.com
+      description: Indexer Manager
+      server: nas
+      container: prowlarr
+      widget:
+        type: prowlarr
+        url: http://192.168.1.7:9696
+        key: your-api-key-here
+- Infrastructure:
+  - UPS (CyberPower 1500VA):
+      icon: mdi-battery-charging-100
+      description: "Rack UPS \u2014 CyberPower LX1500GAVR"
+      widget:
+        type: customapi
+        url: http://192.168.1.7:3552
+        mappings:
+        - field: STATUS
+          label: Status
+        - field: BCHARGE
+          label: Battery
+        - field: LOADPCT
+          label: Load
+        - field: TIMELEFT
+          label: Runtime
+  - Proxmox:
+      icon: proxmox.png
+      href: https://proxmox.antrimcompound.com
+      description: VM Hypervisor
+      widget:
+        type: proxmox
+        url: https://192.168.1.97:8006
+        username: your-username-here
+        password: your-password-here
+  - Pi-hole:
+      icon: pi-hole.png
+      href: http://192.168.1.185/admin
+      description: DNS & Ad Blocking (LXC 101)
+      widget:
+        type: pihole
+        url: http://192.168.1.185
+        version: 6
+        key: your-api-key-here
+  - unRAID:
+      icon: unraid.png
+      href: https://unraid.antrimcompound.com
+      description: NAS & Docker Host
+      widget:
+        type: unraid
+        url: http://192.168.1.7
+        key: your-api-key-here
+  - UniFi:
+      icon: unifi.png
+      href: https://192.168.1.1
+      description: Network Controller
+      widget:
+        type: unifi
+        url: https://192.168.1.1
+        username: your-username-here
+        password: your-password-here
+  - Portainer:
+      icon: portainer.png
+      href: http://192.168.1.7:9000
+      description: Container Management
+      server: nas
+      container: portainer
+      widget:
+        type: portainer
+        url: http://192.168.1.7:9000
+        env: 3
+        key: your-api-key-here
+- Monitoring:
+  - Grafana:
+      icon: grafana.png
+      href: http://192.168.1.49:3000
+      description: Metrics & Dashboards
+      server: jump-box
+      container: grafana
+  - Uptime Kuma:
+      icon: uptime-kuma.png
+      href: http://192.168.1.49:3001
+      description: Service Uptime Monitor
+      server: jump-box
+      container: uptime-kuma
+  - Speedtest Tracker:
+      icon: speedtest-tracker.png
+      href: https://speedtest.antrimcompound.com
+      description: Internet Speed History
+      server: jump-box
+      container: speedtest-tracker
+      widget:
+        type: speedtest
+        url: http://192.168.1.49:8083
+  - ntfy:
+      icon: ntfy-light.png
+      href: http://192.168.1.49:8082
+      description: Push Notifications
+      server: jump-box
+      container: ntfy
+- Weather:
+  - Storm Command:
+      icon: mdi-weather-lightning
+      href: https://skewt.antrimcompound.com
+      description: Severe Weather Dashboard
+      server: jump-box
+      container: skewt-learning
+  - Weather Station:
+      icon: mdi-weather-partly-cloudy
+      href: https://weather.antrimcompound.com
+      description: Personal Weather Station
+      server: jump-box
+      container: weather-station
+      widget:
+        type: customapi
+        url: http://192.168.1.49:8096/api/current
+        mappings:
+        - field: temperature_f
+          label: Temp
+          format: number
+          suffix: "\xB0F"
+        - field: humidity
+          label: Humidity
+          format: number
+          suffix: '%'
+        - field: wind_speed_mph
+          label: Wind
+          format: number
+          suffix: ' mph'
+        - field: daily_rain_in
+          label: Rain Today
+          format: number
+          suffix: ' in'
+- Tools:
+  - Guacamole:
+      icon: guacamole.png
+      href: https://remote.antrimcompound.com
+      description: Browser Remote Desktop
+      server: jump-box
+      container: guacamole
+  - Homelab Monitor:
+      icon: mdi-monitor-dashboard
+      href: http://192.168.1.49:8097
+      description: Network, Power & EV Tracking
+      server: jump-box
+      container: homelab-monitor
+  - 1000x Stocks:
+      icon: mdi-chart-line
+      href: https://upside.antrimcompound.com
+      description: Stock Valuation Calculator
+      server: jump-box
+      container: upside
+- Gaming:
+  - Cobblemon:
+      icon: mdi-pokemon-go
+      href: http://192.168.1.104:25565
+      description: Cobbleverse Server
+      widget:
+        type: minecraft
+        url: udp://192.168.1.104:25565
+  - BlueMap:
+      icon: mdi-map
+      href: https://map.antrimcompound.com
+      description: Cobblemon World Map
+  - EmulatorJS:
+      icon: mdi-controller-classic
+      href: https://retro.antrimcompound.com
+      description: Browser Retro Games
+      server: jump-box
+      container: emulatorjs

@@ -1,0 +1,23 @@
+# Logs
+*.log
+
+# Nginx Proxy Manager data
+npm/data/database.sqlite
+npm/data/keys.json
+npm/data/logs/
+
+# Backups
+*.bak
+*.bak.*
+
+# Environment files
+.env
+.env.*
+
+# Docker volumes
+npm/data/
+npm/letsencrypt/
+
+# OS files
+.DS_Store
+Thumbs.db
