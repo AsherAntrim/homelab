@@ -70,6 +70,7 @@ The NAS reads the UPS over USB and shares its status on the network. The hypervi
 
 ## Related projects
 
+- [budget-app](https://github.com/AsherAntrim/budget-app): private budget tracker with bank sync and 108 tests
 - [weather-station](https://github.com/AsherAntrim/weather-station): dashboard for a personal weather station, with forecasts and alerts
 - [skewt-learning](https://github.com/AsherAntrim/skewt-learning): severe weather analysis from live balloon soundings
 - [upside](https://github.com/AsherAntrim/upside): stock valuation calculator
