@@ -1,0 +1,12 @@
+# Always-firing heartbeat. Alertmanager routes it to healthchecks.io ("Homelab alive").
+# If the pings stop (jump-box, Prometheus or Alertmanager down, or the site loses power/internet),
+# healthchecks.io pushes an alert from OUTSIDE the homelab. Never sent to Pushover directly.
+groups:
+  - name: watchdog
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          title: "Watchdog heartbeat (healthchecks.io)"

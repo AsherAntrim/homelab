@@ -1,0 +1,55 @@
+{{/*
+  Lock-screen friendly Pushover messages.
+  Title  = emoji + the most important problem (+ "· N problems" if more)  /  ✅ what recovered + how long it was down
+  Body   = one line of detail, when it started, then the other problems in the same group.
+  The "primary" alert is the machine itself being offline if that's in the group, else the first one.
+*/}}
+
+{{ define "po.when" }}{{ (. | tz "America/New_York").Format "3:04 PM" }}{{ end }}
+
+{{ define "po.fixedtitle" -}}
+{{- if eq .Labels.alertname "ServiceDown" }}{{ .Labels.name }} is back up
+{{- else if eq .Labels.alertname "NetworkDeviceDown" }}{{ .Labels.name }} is back online
+{{- else if eq .Labels.alertname "InternetDown" }}Internet is back
+{{- else if eq .Labels.alertname "InstanceDown" }}{{ .Labels.name }} stats reporting again
+{{- else if eq .Labels.alertname "UPSOnBattery" }}Power is back · UPS on mains
+{{- else if eq .Labels.alertname "UPSCommLost" }}NAS can see the UPS again
+{{- else }}OK again: {{ .Annotations.title }}{{ end -}}
+{{- end }}
+
+{{ define "po.title" -}}
+{{- if .Alerts.Firing -}}
+  {{- $p := index .Alerts.Firing 0 -}}
+  {{- range .Alerts.Firing }}{{ if eq .Labels.alertname "NetworkDeviceDown" }}{{ $p = . }}{{ end }}{{ end -}}
+  {{- range .Alerts.Firing }}{{ if eq .Labels.alertname "InternetDown" }}{{ $p = . }}{{ end }}{{ end -}}
+  {{- if eq $p.Labels.page "yes" }}🚨{{ else if eq $p.Labels.severity "critical" }}🔴{{ else }}🟠{{ end }} {{ $p.Annotations.title -}}
+  {{- if gt (len .Alerts.Firing) 1 }} · {{ len .Alerts.Firing }} problems{{ end -}}
+{{- else -}}
+  {{- $p := index .Alerts.Resolved 0 -}}
+  {{- range .Alerts.Resolved }}{{ if eq .Labels.alertname "NetworkDeviceDown" }}{{ $p = . }}{{ end }}{{ end -}}
+  ✅ {{ template "po.fixedtitle" $p }} · {{ if or (eq $p.Labels.alertname "ServiceDown") (eq $p.Labels.alertname "NetworkDeviceDown") (eq $p.Labels.alertname "InternetDown") (eq $p.Labels.alertname "InstanceDown") }}was down{{ else }}lasted{{ end }} {{ humanizeDuration ($p.EndsAt.Sub $p.StartsAt).Seconds }}
+{{- end -}}
+{{- end }}
+
+{{ define "po.message" -}}
+{{- if .Alerts.Firing -}}
+  {{- $p := index .Alerts.Firing 0 -}}
+  {{- range .Alerts.Firing }}{{ if eq .Labels.alertname "NetworkDeviceDown" }}{{ $p = . }}{{ end }}{{ end -}}
+  {{- range .Alerts.Firing }}{{ if eq .Labels.alertname "InternetDown" }}{{ $p = . }}{{ end }}{{ end -}}
+{{ $p.Annotations.detail }}
+Since {{ template "po.when" $p.StartsAt }}
+  {{- range .Alerts.Firing }}{{ if ne .Fingerprint $p.Fingerprint }}
+• {{ .Annotations.title }}{{ end }}{{ end -}}
+  {{- if .Alerts.Resolved }}
+Recovered: {{ range $i, $a := .Alerts.Resolved }}{{ if $i }}, {{ end }}{{ $a.Labels.name }}{{ end }}{{ end -}}
+{{- else -}}
+  {{- $p := index .Alerts.Resolved 0 -}}
+  {{- range .Alerts.Resolved }}{{ if eq .Labels.alertname "NetworkDeviceDown" }}{{ $p = . }}{{ end }}{{ end -}}
+From {{ template "po.when" $p.StartsAt }} to {{ template "po.when" $p.EndsAt }}.
+  {{- range .Alerts.Resolved }}{{ if and (ne .Fingerprint $p.Fingerprint) (ne .Labels.name $p.Labels.name) }}
+• {{ .Labels.name }} OK again{{ end }}{{ end -}}
+{{- end -}}
+{{- end }}
+
+{{/* firing power problems = 1 (gets through quiet hours), other problems = 0, recoveries = -1 (no sound) */}}
+{{ define "po.priority" }}{{ if .Alerts.Firing }}{{ if eq .CommonLabels.page "yes" }}1{{ else }}0{{ end }}{{ else }}-1{{ end }}{{ end }}

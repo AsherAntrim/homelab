@@ -1,0 +1,142 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+# Every target carries:
+#   name: what it is, in plain words (used in alert titles: "Sonarr is down")
+#   host: which machine it lives on (alerts are grouped per host, so a NAS reboot is ONE notification)
+# NOTE: this file is bind-mounted as a single file. Edit it in place (no `sed -i`), then
+#       curl -X POST localhost:9090/-/reload   — or `docker restart prometheus`.
+
+scrape_configs:
+  # --- Prometheus self-monitoring ---
+  - job_name: prometheus
+    static_configs:
+      - targets: ["prometheus:9090"]
+        labels: {name: Prometheus, host: jump-box}
+
+  # --- Node exporters (host metrics) ---
+  - job_name: node_exporters
+    static_configs:
+      - targets: [jumpbox.lan:9100]
+        labels: {host: jump-box, name: Jump-box}
+      - targets: [nas.lan:9100]
+        labels: {host: nas, name: NAS}
+
+  # --- Proxmox VE ---
+  - job_name: proxmox
+    metrics_path: /pve
+    params:
+      module: [default]
+      cluster: ["1"]
+      node: ["1"]
+    static_configs:
+      - targets: ["pve.lan"]
+        labels: {host: proxmox, name: Proxmox}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: jumpbox.lan:9221
+
+  # --- UPS (apcupsd) ---
+  - job_name: ups
+    static_configs:
+      - targets: ["apcupsd-exporter:9162"]
+        labels: {host: power, name: UPS}
+
+  # --- Blackbox HTTP probes (is the web UI answering?) ---
+  - job_name: blackbox_http
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      # jump-box
+      - {targets: ["http://jumpbox.lan:3002"], labels: {name: Homepage, host: jump-box}}
+      - {targets: ["http://jumpbox.lan:3001"], labels: {name: Uptime Kuma, host: jump-box}}
+      - {targets: ["http://jumpbox.lan:3000"], labels: {name: Grafana, host: jump-box}}
+      - {targets: ["http://jumpbox.lan:9090"], labels: {name: Prometheus web, host: jump-box}}
+      - {targets: ["http://jumpbox.lan:8096"], labels: {name: Weather station site, host: jump-box}}
+      - {targets: ["http://jumpbox.lan:8099"], labels: {name: Guacamole, host: jump-box}}
+      - {targets: ["http://jumpbox.lan:8083"], labels: {name: Speedtest Tracker, host: jump-box}}
+      # NAS
+      - {targets: ["http://nas.lan:32400/web"], labels: {name: Plex, host: nas}}
+      - {targets: ["http://nas.lan:8181"], labels: {name: Tautulli, host: nas}}
+      - {targets: ["http://nas.lan:8085"], labels: {name: Scrutiny, host: nas}}
+      - {targets: ["http://nas.lan:8000"], labels: {name: NetBox, host: nas}}
+      - {targets: ["http://nas.lan:9000"], labels: {name: Portainer, host: nas}}
+      - {targets: ["http://nas.lan/"], labels: {name: Unraid web UI, host: nas}}
+      # Proxmox guests
+      - {targets: ["http://pihole.lan/admin"], labels: {name: Pi-hole, host: pihole}}
+      # Outside view: the public weather site goes through the Cloudflare tunnel
+      - {targets: ["https://weather.example.com/"], labels: {name: Cloudflare tunnel, host: jump-box}}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  # --- HTTPS with self-signed certificates ---
+  - job_name: blackbox_https_selfsigned
+    metrics_path: /probe
+    params:
+      module: [http_2xx_selfsigned]
+    static_configs:
+      - {targets: ["https://pve.lan:8006/"], labels: {name: Proxmox web UI, host: proxmox}}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  # --- Blackbox ICMP (is the machine on the network?) ---
+  - job_name: blackbox_icmp
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    static_configs:
+      - {targets: [gateway.lan], labels: {name: Router (UDM-SE), host: network}}
+      - {targets: [nas.lan], labels: {name: NAS, host: nas}}
+      - {targets: [jumpbox.lan], labels: {name: Jump-box, host: jump-box}}
+      - {targets: [pve.lan], labels: {name: Proxmox, host: proxmox}}
+      - {targets: [mac.lan], labels: {name: Mac mini, host: mac-mini}}
+      - {targets: [pihole.lan], labels: {name: Pi-hole, host: pihole}}
+      - {targets: [weather.lan], labels: {name: Ecowitt weather station, host: weather-station}}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  # --- Internet reachability ---
+  - job_name: blackbox_internet
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    scrape_interval: 60s
+    static_configs:
+      - {targets: [8.8.8.8], labels: {name: Google DNS, host: network}}
+      - {targets: [1.1.1.1], labels: {name: Cloudflare DNS, host: network}}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

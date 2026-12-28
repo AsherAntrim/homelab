@@ -2,5 +2,5 @@ jump-box:
   socket: /var/run/docker.sock
 
 nas:
-  host: 192.168.1.7
+  host: nas.lan
   port: 2375

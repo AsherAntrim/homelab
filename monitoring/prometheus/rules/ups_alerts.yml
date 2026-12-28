@@ -1,0 +1,63 @@
+groups:
+  - name: ups_alerts
+    rules:
+      # page: "yes" = Pushover high priority (gets through Do Not Disturb / quiet hours).
+      # Only power problems page, because the servers have minutes, not hours.
+      - alert: UPSOnBattery
+        expr: apcupsd_ups_status{status="ONBATT"} == 1   # (the old rule used a metric this exporter never had)
+        for: 0m
+        labels:
+          severity: critical
+          page: "yes"
+        annotations:
+          title: "Power outage · UPS on battery ({{ with query \"apcupsd_battery_charge_percent\" }}{{ . | first | value | printf \"%.0f\" }}%{{ end }})"
+          detail: "About {{ with query \"apcupsd_battery_time_left_seconds\" }}{{ . | first | value | humanizeDuration }}{{ end }} of runtime left. Servers shut down automatically at 20%."
+          summary: "UPS is on battery power"
+          description: "Power outage detected. UPS running on battery."
+
+      - alert: UPSBatteryLow
+        expr: apcupsd_battery_charge_percent < 50
+        for: 0m
+        labels:
+          severity: critical
+          page: "yes"
+        annotations:
+          title: "UPS battery at {{ $value | printf \"%.0f\" }}%"
+          detail: "Still draining. Servers shut down automatically at 20%."
+          summary: "UPS battery low: {{ $value | printf \"%.0f\" }}%"
+          description: "Battery is draining. Automated shutdown will trigger at 20%."
+
+      - alert: UPSHighLoad
+        expr: apcupsd_ups_load_percent > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          title: "UPS load at {{ $value | printf \"%.0f\" }}%"
+          detail: "Close to the UPS's limit. In an outage, runtime will be short."
+          summary: "UPS load is high: {{ $value | printf \"%.0f\" }}%"
+          description: "UPS is handling a heavy load. Check connected devices."
+
+      - alert: UPSBatteryReplace
+        expr: apcupsd_ups_status{status="REPLACEBATT"} == 1
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          title: "UPS says its battery needs replacing"
+          detail: "The UPS's own self-test flagged the battery. Runtime in an outage will be short."
+          summary: "UPS battery needs replacement"
+          description: "apcupsd reports REPLACEBATT."
+
+      - alert: UPSCommLost
+        expr: apcupsd_ups_status{status="COMMLOST"} == 1 or absent(apcupsd_ups_status{status="ONLINE"})
+        for: 5m
+        labels:
+          severity: warning
+          host: power
+          name: UPS
+        annotations:
+          title: "NAS lost contact with the UPS"
+          detail: "Check the UPS USB cable. Until it's back, the servers WON'T shut down safely in a power outage."
+          summary: "UPS communication lost"
+          description: "apcupsd reports COMMLOST or the exporter has no data."

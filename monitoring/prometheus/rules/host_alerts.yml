@@ -1,0 +1,85 @@
+# Each alert has:
+#   title  — the lock-screen headline (who + what, with the number)
+#   detail — one line: what it means / what to check
+# summary/description are kept for Grafana.
+groups:
+  - name: host_alerts
+    rules:
+      # --- CRITICAL ---
+      - alert: InstanceDown
+        expr: up{job=~"node_exporters|proxmox|ups"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          title: "{{ $labels.name }} stats not reporting"
+          detail: "Can't read {{ $labels.name }} metrics ({{ $labels.job }}). If the machine is also down, that's why."
+          summary: "{{ $labels.name }} metrics target down"
+          description: "{{ $labels.instance }} ({{ $labels.job }}) has been unreachable for more than 2 minutes."
+
+      - alert: DiskSpaceCritical
+        expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|devtmpfs",mountpoint!~"/etc/.*"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|devtmpfs",mountpoint!~"/etc/.*"}) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          title: "{{ $labels.name }} disk {{ $value | printf \"%.0f\" }}% full"
+          detail: "{{ $labels.mountpoint }} has {{ with printf \"node_filesystem_avail_bytes{instance='%s',mountpoint='%s'}\" $labels.instance $labels.mountpoint | query }}{{ . | first | value | humanize1024 }}B{{ end }} left. Things start failing when it fills."
+          summary: "Disk almost full on {{ $labels.name }}"
+          description: "{{ $labels.mountpoint }} is {{ $value | printf \"%.0f\" }}% full."
+
+      - alert: HostOutOfMemory
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 92
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          title: "{{ $labels.name }} out of memory ({{ $value | printf \"%.0f\" }}%)"
+          detail: "Apps may get killed or crash. Check which container is using it."
+          summary: "Memory critical on {{ $labels.name }}"
+          description: "Memory usage is {{ $value | printf \"%.0f\" }}%."
+
+      # --- WARNING ---
+      - alert: DiskSpaceWarning
+        expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|devtmpfs",mountpoint!~"/etc/.*"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|devtmpfs",mountpoint!~"/etc/.*"}) * 100 > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          title: "{{ $labels.name }} disk {{ $value | printf \"%.0f\" }}% full"
+          detail: "{{ $labels.mountpoint }} has {{ with printf \"node_filesystem_avail_bytes{instance='%s',mountpoint='%s'}\" $labels.instance $labels.mountpoint | query }}{{ . | first | value | humanize1024 }}B{{ end }} left. Not urgent yet."
+          summary: "Disk filling up on {{ $labels.name }}"
+          description: "{{ $labels.mountpoint }} is {{ $value | printf \"%.0f\" }}% full."
+
+      - alert: HighCPU
+        expr: 100 - (avg by(instance, name, host) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          title: "{{ $labels.name }} CPU at {{ $value | printf \"%.0f\" }}% for 10+ min"
+          detail: "Something is working hard. Usually a big download, scan or transcode."
+          summary: "High CPU on {{ $labels.name }}"
+          description: "CPU usage is {{ $value | printf \"%.0f\" }}% for 10+ minutes."
+
+      - alert: HighMemory
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          title: "{{ $labels.name }} memory at {{ $value | printf \"%.0f\" }}%"
+          detail: "Getting tight. It becomes a problem above 92%."
+          summary: "High memory on {{ $labels.name }}"
+          description: "Memory usage is {{ $value | printf \"%.0f\" }}%."
+
+      - alert: HighLoadAverage
+        expr: node_load5 / count by(instance, name, host) (node_cpu_seconds_total{mode="idle"}) > 2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          title: "{{ $labels.name }} overloaded (load {{ $value | printf \"%.1f\" }}× its cores)"
+          detail: "Work is queuing up; things will feel slow. Often disk-heavy jobs (parity check, mover)."
+          summary: "High load on {{ $labels.name }}"
+          description: "5-minute load average is {{ $value | printf \"%.1f\" }} per CPU core."

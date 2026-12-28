@@ -1,0 +1,59 @@
+groups:
+  - name: service_alerts
+    rules:
+      - alert: ServiceDown
+        expr: probe_success{job=~"blackbox_http|blackbox_https_selfsigned"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          title: "{{ $labels.name }} is down"
+          detail: "{{ with printf \"probe_http_status_code{instance='%s'}\" $labels.instance | query }}{{ $code := . | first | value }}{{ if gt $code 0.0 }}Answering with an error (HTTP {{ $code }}){{ else }}Not responding{{ end }}{{ else }}Not responding{{ end }} at {{ $labels.instance }}"
+          summary: "{{ $labels.name }} unreachable"
+          description: "{{ $labels.instance }} has been down for 2+ minutes ({{ $labels.job }})."
+
+      - alert: NetworkDeviceDown
+        expr: probe_success{job="blackbox_icmp"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          title: "{{ $labels.name }} is offline"
+          detail: "Not answering ping at {{ $labels.instance }}. Powered off, crashed or rebooting."
+          summary: "{{ $labels.name }} unreachable"
+          description: "{{ $labels.instance }} is not responding to ping."
+
+      - alert: InternetDown
+        # both outside addresses must fail, so one flaky DNS server doesn't count as an outage
+        expr: max by(host) (probe_success{job="blackbox_internet"}) == 0
+        for: 2m
+        labels:
+          severity: critical
+          name: Internet
+        annotations:
+          title: "Internet is down"
+          detail: "Can't reach 1.1.1.1 or 8.8.8.8. Check the ISP and the router. (This alert is delivered once it's back.)"
+          summary: "Internet connectivity lost"
+          description: "Cannot reach external DNS. Check the ISP and the gateway."
+
+      - alert: SSLCertExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry{job!="blackbox_https_selfsigned"} - time() < 7 * 24 * 3600   # self-signed/internal certs auto-renew (Caddy: every few hours)
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          title: "{{ $labels.name }} certificate expires in {{ $value | humanizeDuration }}"
+          detail: "Renew it or browsers will start showing warnings."
+          summary: "SSL cert expiring soon: {{ $labels.name }}"
+          description: "Certificate expires in {{ $value | humanizeDuration }}."
+
+      - alert: HighResponseTime
+        expr: probe_http_duration_seconds{phase="transfer"} > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          title: "{{ $labels.name }} is slow ({{ $value | printf \"%.1f\" }}s to load)"
+          detail: "Working, but taking over 5 seconds to respond."
+          summary: "Slow response from {{ $labels.name }}"
+          description: "Response time is {{ $value | printf \"%.1f\" }}s."

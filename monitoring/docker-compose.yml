@@ -2,37 +2,59 @@ services:
   prometheus:
     image: prom/prometheus
     container_name: prometheus
-    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/rules:/etc/prometheus/rules
+      - prometheus-data:/prometheus
     ports:
       - "9090:9090"
-    volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    restart: always
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=90d'
+      - '--web.enable-lifecycle'
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana
     container_name: grafana
-    restart: unless-stopped
     ports:
       - "3000:3000"
-
-  node_exporter:
-    image: quay.io/prometheus/node-exporter
-    container_name: node_exporter
-    restart: unless-stopped
-    network_mode: host
-    pid: host
-    command:
-      - '--path.rootfs=/host'
     volumes:
-      - '/:/host:ro,rslave'
-
-  pve-exporter:
-    image: prompve/prometheus-pve-exporter
-    container_name: pve-exporter
-    restart: unless-stopped
-    ports:
-      - "9221:9221"
+      - grafana-data:/var/lib/grafana
     environment:
-      - PVE_USER=your-user@pam
-      - PVE_PASSWORD=your-password
-      - PVE_VERIFY_SSL=false
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?set in .env}
+    restart: always
+
+  alertmanager:
+    image: prom/alertmanager
+    container_name: alertmanager
+    volumes:
+      - ./alertmanager:/etc/alertmanager:ro
+    ports:
+      - "9093:9093"
+    restart: always
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+
+  blackbox:
+    image: prom/blackbox-exporter
+    container_name: blackbox
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml
+    ports:
+      - "9115:9115"
+    restart: always
+
+  apcupsd-exporter:
+    image: depuydt/apcupsd
+    container_name: apcupsd-exporter
+    ports:
+      - "9162:9162"
+    restart: always
+    command:
+      - '-apcupsd.addr=nas.lan:3551'
+
+volumes:
+  prometheus-data:
+  grafana-data:

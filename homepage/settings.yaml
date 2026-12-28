@@ -1,4 +1,4 @@
-title: Antrim Compound
+title: Homelab
 favicon: https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/heimdall.png
 theme: dark
 color: neutral
@@ -12,9 +12,6 @@ layout:
   Media:
     style: row
     columns: 3
-  Downloads:
-    style: row
-    columns: 2
   Infrastructure:
     style: row
     columns: 5
